@@ -41,6 +41,12 @@ function createSessionService(pool, userService, { now = () => new Date() } = {}
     }));
   }
 
+  // Public event listing: session details are visible; participant registration data is not.
+  async function listPublic() {
+    const { rows } = await pool.query("SELECT * FROM sessions ORDER BY starts_at NULLS LAST, created_at");
+    return rows.map((row) => ({ ...toPublicSession(row, now()), registration: null }));
+  }
+
   async function getForUser(slug, userId) {
     const { rows } = await pool.query("SELECT * FROM sessions WHERE slug = $1", [slug]);
     if (!rows[0]) throw new HttpError(404, "SESSION_NOT_FOUND", "Session not found.");
@@ -90,7 +96,7 @@ function createSessionService(pool, userService, { now = () => new Date() } = {}
     return { id: rows[0].id, createdAt: rows[0].created_at };
   }
 
-  return { listForUser, getForUser, register, askQuestion };
+  return { listForUser, listPublic, getForUser, register, askQuestion };
 }
 
 module.exports = { createSessionService };

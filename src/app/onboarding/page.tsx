@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { useAccount } from "@/components/account-provider";
@@ -11,14 +11,25 @@ export default function OnboardingPage() {
   const { user, loading, logOut } = useAuth();
   const { status, account, error, reload, saveProfile } = useAccount();
   const router = useRouter();
+  const [destination, setDestination] = useState("/dashboard");
+  const [destinationReady, setDestinationReady] = useState(false);
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/");
+    const requested = new URLSearchParams(window.location.search).get("next");
+    if (requested?.startsWith("/") && !requested.startsWith("//")) setDestination(requested);
+    setDestinationReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      const currentPath = `${window.location.pathname}${window.location.search}`;
+      router.replace(`/login?next=${encodeURIComponent(currentPath)}`);
+    }
   }, [loading, user, router]);
   // Already onboarded (or just finished saving)? Go to the dashboard.
   useEffect(() => {
-    if (status === "ready" && account?.profileCompleted) router.replace("/dashboard");
-  }, [status, account, router]);
+    if (destinationReady && status === "ready" && account?.profileCompleted) router.replace(destination);
+  }, [destinationReady, destination, status, account, router]);
 
   if (status === "error")
     return (
@@ -32,7 +43,7 @@ export default function OnboardingPage() {
         </div>
       </main>
     );
-  if (loading || !user || status !== "ready" || !account || account.profileCompleted)
+  if (loading || !user || status !== "ready" || !account || account.profileCompleted || !destinationReady)
     return <AppLoader />;
 
   return (

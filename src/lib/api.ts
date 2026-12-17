@@ -3,6 +3,21 @@
 // so the backend can verify WHO is calling. We never send a user id: the backend works it out from the token.
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "");
 
+export async function publicApiFetch<T>(path: string): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`);
+  } catch {
+    throw new ApiError(0, "NETWORK_ERROR", "Couldn’t reach the KPH server. Check your connection and try again.");
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = data?.error;
+    throw new ApiError(response.status, error?.code ?? "UNKNOWN", error?.message ?? "Something went wrong.", error?.fields);
+  }
+  return data as T;
+}
+
 export class ApiError extends Error {
   status: number;
   code: string;

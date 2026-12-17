@@ -21,6 +21,7 @@ import { useAccount } from "@/components/account-provider";
 import { MemberAvatar, ProfileProvider, useProfile } from "@/components/profile-provider";
 import { RoleChips } from "@/components/role-chips";
 import { ExecuteMandatoryReminder } from "@/components/contests/execute-mandatory-reminder";
+import { PublicSiteShell } from "@/components/public-site-shell";
 
 function ProfileMenu() {
   const pathname = usePathname();
@@ -120,6 +121,7 @@ function TopNavigation() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const { account } = useAccount();
+  const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const themeLabel =
     theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
@@ -147,11 +149,11 @@ function TopNavigation() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`nav-link top-nav-link${active ? " nav-link-active" : ""}`}
+                  className={`nav-link top-nav-link${active ? " nav-link-active" : ""}${item.featured ? " nav-link-featured" : ""}`}
                   aria-current={active ? "page" : undefined}
                 >
                   <item.icon size={16} strokeWidth={1.7} aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <span>{item.label}{item.featured && <small className="nav-featured-tag">NEW</small>}</span>
                 </Link>
               );
             }),
@@ -169,6 +171,7 @@ function TopNavigation() {
         </nav>
 
         <div className="topbar-actions">
+          {!user && <Link href={`/login?next=${encodeURIComponent(pathname || "/dashboard")}`} className="public-login-link">Login</Link>}
           <button
             type="button"
             className="theme-toggle topbar-theme-toggle"
@@ -178,7 +181,7 @@ function TopNavigation() {
           >
             {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
           </button>
-          <ProfileMenu />
+          {user && <ProfileMenu />}
 
           {/* Mobile Hamburger Menu Toggle Button */}
           <button
@@ -208,11 +211,11 @@ function TopNavigation() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`mobile-nav-link${active ? " mobile-nav-link-active" : ""}`}
+                    className={`mobile-nav-link${active ? " mobile-nav-link-active" : ""}${item.featured ? " nav-link-featured" : ""}`}
                     aria-current={active ? "page" : undefined}
                   >
                     <item.icon size={18} strokeWidth={1.8} aria-hidden="true" />
-                    <span>{item.label}</span>
+                    <span>{item.label}{item.featured && <small className="nav-featured-tag">NEW</small>}</span>
                   </Link>
                 );
               }),
@@ -255,6 +258,22 @@ function ShellContent({ children }: { children: ReactNode }) {
 }
 
 export function DashboardShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const guestEventPage = !user && (
+    pathname === "/dashboard/contests" ||
+    pathname === "/dashboard/sessions" ||
+    pathname === "/dashboard/codefied-26-2"
+  );
+  if (guestEventPage) {
+    return (
+      <PublicSiteShell>
+        <main id="main-content" tabIndex={-1} className="main-content">
+          {children}
+        </main>
+      </PublicSiteShell>
+    );
+  }
   return (
     <ProfileProvider>
       <ShellContent>{children}</ShellContent>

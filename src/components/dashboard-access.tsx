@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { useAccount } from "@/components/account-provider";
 import { AppLoader } from "@/components/app-loader";
@@ -11,14 +11,23 @@ export function DashboardAccess({ children }: { children: ReactNode }) {
   const { user, loading, logOut } = useAuth();
   const { status, account, error, reload } = useAccount();
   const router = useRouter();
+  const pathname = usePathname();
+  const publicEventPage = pathname === "/dashboard/contests" || pathname === "/dashboard/sessions" || pathname === "/dashboard/codefied-26-2";
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/");
-  }, [loading, user, router]);
+    if (!loading && !user && !publicEventPage) {
+      const currentPath = `${window.location.pathname}${window.location.search}`;
+      router.replace(`/login?next=${encodeURIComponent(currentPath)}`);
+    }
+  }, [loading, user, publicEventPage, router]);
   useEffect(() => {
-    if (status === "ready" && account && !account.profileCompleted) router.replace("/onboarding");
+    if (status === "ready" && account && !account.profileCompleted) {
+      const currentPath = `${window.location.pathname}${window.location.search}`;
+      router.replace(`/onboarding?next=${encodeURIComponent(currentPath)}`);
+    }
   }, [status, account, router]);
 
+  if (publicEventPage && !user) return children;
   if (loading || !user)
     return <AppLoader />;
   if (status === "error")

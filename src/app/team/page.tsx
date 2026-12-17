@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { PublicSiteShell } from "@/components/public-site-shell";
 import {
   Award,
   ChevronLeft,
@@ -775,7 +775,7 @@ export default function TeamPage() {
     );
 
   return (
-    <DashboardShell>
+    <PublicSiteShell>
       <div className="team-page-wrapper">
         {/* Ambient background glow identical to Login and Contact pages */}
         <div className="team-bg-glow" aria-hidden="true" />
@@ -1066,6 +1066,6 @@ export default function TeamPage() {
         )}
         </div>
       </div>
-    </DashboardShell>
+    </PublicSiteShell>
   );
 }
