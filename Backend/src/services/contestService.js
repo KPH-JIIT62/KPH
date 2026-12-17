@@ -103,6 +103,12 @@ function createContestService(pool, userService, { now = () => new Date() } = {}
     })));
   }
 
+  // Public event listing: includes contest details and status, but never participant information.
+  async function listPublic() {
+    const { rows } = await pool.query("SELECT * FROM contests ORDER BY starts_at NULLS LAST, created_at");
+    return rows.map((row) => ({ ...toPublicContest(row, now()), mandatory: false, registration: null }));
+  }
+
   async function getForUser(slug, userId) {
     const { rows } = await pool.query("SELECT * FROM contests WHERE slug = $1", [slug]);
     if (!rows[0]) throw new HttpError(404, "CONTEST_NOT_FOUND", "Contest not found.");
@@ -411,7 +417,7 @@ function createContestService(pool, userService, { now = () => new Date() } = {}
     await pool.query("DELETE FROM contest_registrations WHERE id = $1", [mine.id]);
   }
 
-  return { listForUser, getForUser, getLeaderboard, register, withdraw, searchMember, registerTeam };
+  return { listForUser, listPublic, getForUser, getLeaderboard, register, withdraw, searchMember, registerTeam };
 }
 
 module.exports = { createContestService };

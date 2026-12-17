@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { PublicSiteShell } from "@/components/public-site-shell";
 
 const objectives = [
   {
@@ -199,6 +200,7 @@ function EventCard({
 
 export default function AboutPage() {
   return (
+    <PublicSiteShell>
     <main className="px-6 py-12 md:py-16">
       <motion.div
         className="mx-auto max-w-4xl space-y-12"
@@ -417,5 +419,6 @@ export default function AboutPage() {
         </motion.section>
       </motion.div>
     </main>
+    </PublicSiteShell>
   );
 }

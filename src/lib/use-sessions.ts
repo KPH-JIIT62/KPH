@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ApiError } from "@/lib/api";
+import { ApiError, publicApiFetch } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
+import { useAuth } from "@/components/auth-provider";
 import type { SessionSummary } from "@/types/session";
 
 type State = { status: "loading" | "ready" | "error"; sessions: SessionSummary[]; error: string };
@@ -11,6 +12,7 @@ type State = { status: "loading" | "ready" | "error"; sessions: SessionSummary[]
 // so both always show the same sessions from the same source (the database).
 export function useSessions() {
   const api = useApi();
+  const { user, loading: authLoading } = useAuth();
   const [state, setState] = useState<State>({ status: "loading", sessions: [], error: "" });
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => {
@@ -19,8 +21,12 @@ export function useSessions() {
   }, []);
 
   useEffect(() => {
+    if (authLoading) return;
     let cancelled = false;
-    api<{ sessions: SessionSummary[] }>("/api/sessions")
+    const request = user
+      ? api<{ sessions: SessionSummary[] }>("/api/sessions")
+      : publicApiFetch<{ sessions: SessionSummary[] }>("/api/public/sessions");
+    request
       .then(({ sessions }) => !cancelled && setState({ status: "ready", sessions, error: "" }))
       .catch((cause) => {
         if (!cancelled) setState({ status: "error", sessions: [], error: cause instanceof ApiError ? cause.message : "Couldn’t load sessions." });
@@ -28,7 +34,7 @@ export function useSessions() {
     return () => {
       cancelled = true;
     };
-  }, [api, attempt]);
+  }, [api, attempt, user, authLoading]);
 
   return { state, retry };
 }

@@ -18,12 +18,12 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "Dashboard · Knuth Programming Hub",
+    default: "Knuth Programming Hub",
     template: "%s · Knuth Programming Hub",
   },
   description:
-    "Your space to learn, practice, and grow with the Knuth Programming Hub community.",
-  robots: { index: false, follow: false },
+    "Explore competitive programming contests, learning sessions, and the KNUTH Programming Hub community at JIIT.",
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({

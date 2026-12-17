@@ -22,6 +22,7 @@ const { createFeedbackService } = require("./services/feedbackService");
 const { createFeedbackController } = require("./controllers/feedbackController");
 const { createFeedbackRouter } = require("./routes/feedback");
 const { requireAdmin } = require("./middleware/requireAdmin");
+const { createCodefiedRouter } = require("./routes/codefied");
 
 // `now` is only for tests: they pass a fixed clock to check the July 20 academic-year rollover.
 function createApp({ env, pool, verifyToken, now }) {
@@ -56,11 +57,18 @@ function createApp({ env, pool, verifyToken, now }) {
   });
 
   const requireLogin = authenticate({ verifyToken, userService, allowedEmailDomain: env.allowedEmailDomain });
+  app.use("/api/codefied", requireLogin, createCodefiedRouter(pool));
   app.use("/api/users", requireLogin, createUsersRouter(createUsersController(userService)));
   const contestService = createContestService(pool, userService, { now });
+  app.get("/api/public/contests", async (req, res, next) => {
+    try { res.json({ contests: await contestService.listPublic() }); } catch (err) { next(err); }
+  });
   app.use("/api/contests", requireLogin, createContestsRouter(createContestsController(contestService, userService)));
 
   const sessionService = createSessionService(pool, userService, { now });
+  app.get("/api/public/sessions", async (req, res, next) => {
+    try { res.json({ sessions: await sessionService.listPublic() }); } catch (err) { next(err); }
+  });
   app.use("/api/sessions", requireLogin, createSessionsRouter(createSessionsController(sessionService)));
 
   const feedbackService = createFeedbackService(pool, { now });

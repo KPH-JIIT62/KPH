@@ -59,8 +59,7 @@ function getSeatingPlan(leaderEnrollmentNo, teamName, csvPath = DEFAULT_PATH, cr
     const systemIndex = column("system_number", "system_no", "system");
     if ([leaderIndex, teamIndex, hallIndex, labIndex, systemIndex].some((index) => index < 0)) return fallback;
     const matchingRow = rows.slice(1).find((cells) =>
-      String(cells[leaderIndex] || "").trim() === String(leaderEnrollmentNo || "").trim()
-      && String(cells[teamIndex] || "").trim().toLocaleLowerCase() === String(teamName || "").trim().toLocaleLowerCase());
+      String(cells[leaderIndex] || "").trim() === String(leaderEnrollmentNo || "").trim());
     if (!matchingRow) return fallback;
     const field = (index) => String(matchingRow[index] || "").trim() || null;
     const hallName = field(hallIndex);

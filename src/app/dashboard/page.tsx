@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowRight, Clock3, Code2 } from "lucide-react";
 import { useContests } from "@/lib/use-contests";
 import { useSessions } from "@/lib/use-sessions";
 import { DashboardGreeting } from "@/components/dashboard/dashboard-greeting";
@@ -36,6 +38,17 @@ export default function DashboardPage() {
   return (
     <div className="section-page">
       <DashboardGreeting />
+      <section className="dashboard-codefied" aria-labelledby="dashboard-codefied-title">
+        <div className="dashboard-codefied-copy">
+          <span className="dashboard-codefied-kicker"><Code2 size={14} /> WINTER BREAK · 14 DAYS</span>
+          <h2 id="dashboard-codefied-title">Codefied 26.2</h2>
+          <p>Two Codeforces problems every day at 12 PM, with 24 hours to solve. Follow daily standings and the final leaderboard.</p>
+          <div className="dashboard-codefied-meta"><Clock3 size={14} /> Daily problems · 24 hour window</div>
+        </div>
+        <Link href="/dashboard/codefied-26-2" className="button button-primary dashboard-codefied-register">
+          Register <ArrowRight size={15} />
+        </Link>
+      </section>
       {body}
     </div>
   );
